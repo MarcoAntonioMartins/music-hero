@@ -24,7 +24,7 @@ Não precisa instalar nada nem rodar build: é HTML, CSS e JavaScript puro, com 
 
 - A cada 10 notas seguidas o multiplicador sobe, até **x4**. Se errar, ele volta para x1.
 - No fim aparece uma nota de **S** a **D** pela precisão (S ≥ 95%, A ≥ 85%, B ≥ 70%, C ≥ 50%).
-- As notas com brilho branco são da guitarra ou da melodia. Nas músicas do jogo, acertar toca a guitarra e errar deixa um buraco no som.
+- As notas com brilho branco são da guitarra ou da melodia. Nas músicas do jogo, acertar toca a melodia (guitarra na Turbo Total, piano na Sexta Preguiçosa) e errar deixa um buraco no som.
 
 ## Músicas
 

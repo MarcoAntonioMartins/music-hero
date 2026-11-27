@@ -9,7 +9,7 @@
         nome: 'Sexta Preguiçosa',
         info: '90 BPM · lo-fi de café',
         bpm: 90,
-        root: 57,
+        root: 50,
         prog: [0, 5, 2, 6],
         bars: 24,
         seed: 7,
@@ -77,12 +77,31 @@
                 bt = b * 4 * beat,
                 intro = b === 0,
                 last = b === total - 1;
-            if (!last)[0, 2, 4].forEach(k => ev.push({
-                t: bt,
-                ty: 'pad',
-                m: midi(song.root, ch + k),
-                d: 4 * beat
-            }));
+            if (song.drive) {
+                if (!last)[0, 2, 4].forEach(k => ev.push({
+                    t: bt,
+                    ty: 'pad',
+                    m: midi(song.root, ch + k),
+                    d: 4 * beat
+                }));
+            } else {
+                // piano lo-fi de fundo: acorde com 7ª e 9ª, notas "roladas" de baixo pra cima, uma vez por compasso.
+                // é baixo e de ataque lento (bg) pra não soar como a melodia, que só toca quando o jogador acerta
+                const hits = [[0, 4 * beat, .035]];
+                const vz = (last ? [0, 2, 4, 6] : [0, 2, 4, 6, 8]).map(k => {
+                    let m = midi(song.root, (last ? 0 : ch) + k);
+                    while (m > song.root + 14) m -= 12;
+                    return m
+                }).sort((a, b) => a - b);
+                hits.forEach(([o, d, v]) => vz.forEach((m, i) => ev.push({
+                    t: bt + o + i * .018,
+                    ty: 'keys',
+                    m,
+                    d,
+                    v,
+                    bg: 1
+                })));
+            }
             if (last) {
                 ev.push({
                     t: bt,
@@ -108,7 +127,8 @@
                 continue;
             }
             for (let s = 0; s < 8; s++) {
-                const t = bt + s * st;
+                // no lo-fi as colcheias do contratempo atrasam um pouco (swing)
+                const t = bt + s * st + (s % 2 && !song.drive ? st * .18 : 0);
                 if (s % 4 === 0 || (song.drive && s % 2 === 0)) ev.push({
                     t,
                     ty: 'kick'
@@ -119,7 +139,8 @@
                 });
                 if (song.drive || s % 2 === 1) ev.push({
                     t,
-                    ty: 'hat'
+                    ty: 'hat',
+                    soft: !song.drive
                 });
                 if (intro) continue;
                 if ([0, 3, 4, 6].includes(s)) ev.push({
@@ -167,6 +188,8 @@
     }
     /* ---------- áudio ---------- */
     let ac, master, noise, send, songGain, songLP, src = null;
+    // efeito lo-fi: tone = filtro geral que abafa a mistura, wow = oscilação lenta de afinação (fita/vinil gasto)
+    let tone, wow, lofi = false;
 
     function initAudio() {
         if (ac) return;
@@ -174,7 +197,18 @@
         const comp = ac.createDynamicsCompressor();
         master = ac.createGain();
         master.gain.value = .8;
-        master.connect(comp);
+        tone = ac.createBiquadFilter();
+        tone.type = 'lowpass';
+        tone.frequency.value = 20000;
+        tone.Q.value = .5;
+        master.connect(tone);
+        tone.connect(comp);
+        const lfo = ac.createOscillator();
+        lfo.frequency.value = .45;
+        wow = ac.createGain();
+        wow.gain.value = 0;
+        lfo.connect(wow);
+        lfo.start();
         comp.connect(ac.destination);
         noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate);
         const d = noise.getChannelData(0);
@@ -218,6 +252,7 @@
         o.type = type;
         o.frequency.setValueAtTime(f, t);
         if (det) o.detune.value = det;
+        if (lofi) wow.connect(o.detune);
         o.connect(dest);
         o.start(t);
         o.stop(t + dur + .05);
@@ -303,6 +338,7 @@
             const s = ac.createBufferSource();
             s.buffer = b;
             s.playbackRate.value = rate;
+            if (lofi && s.detune) wow.connect(s.detune);
             const g2 = ac.createGain();
             g2.gain.value = v;
             s.connect(g2);
@@ -345,10 +381,10 @@
     }
     const LEAD = [{
         T: 3,
-        bright: .4,
+        bright: .25,
         dur: 1.8,
-        lp: 3000,
-        mid: 600,
+        lp: 1700,
+        mid: 450,
         midG: 3,
         hp: 80,
         vol: .7,
@@ -376,12 +412,19 @@
         mid: 120,
         midG: 2,
         hp: 35,
-        vol: .7,
+        vol: .04,
         drive: 0,
         wet: 0
     };
 
     function playLead(m, t, song) {
+        // no lo-fi a melodia sai no piano elétrico, no mesmo registro dos acordes
+        if (!song.drive) return play({
+            ty: 'keys',
+            m: m - 12,
+            d: 1.4,
+            v: .13
+        }, t);
         // uma oitava abaixo: região natural da guitarra
         const o = LEAD[song.drive];
         pluck(m - 12, t, o);
@@ -404,7 +447,9 @@
                 osc('triangle', 200, t, .12, env(t, .002, .2, .09));
                 break;
             case 'hat':
-                nz(t, .06, filt('highpass', 8000, env(t, .001, .08, .035)));
+                // no lo-fi o chimbal é mais baixo e abafado (sem o chiado acima de ~9 kHz)
+                if (e.soft) nz(t, .06, filt('highpass', 5000, filt('lowpass', 9000, env(t, .001, .045, .03))));
+                else nz(t, .06, filt('highpass', 8000, env(t, .001, .08, .035)));
                 break;
             case 'bass':
                 pluck(e.m, t, BASS);
@@ -416,8 +461,22 @@
                 osc('sawtooth', hz(e.m), t, e.d + .4, dst, 7);
                 break
             }
+            case 'keys': {
+                // piano elétrico: corpo em onda triangular abafada + "sino" curto uma oitava acima
+                // acorde de fundo (bg): entra devagar, mais escuro e sem o "sino"
+                const f = hz(e.m);
+                if (e.bg) {
+                    osc('triangle', f, t, e.d, filt('lowpass', 900, env(t, .08, e.v, e.d, 1)));
+                    break
+                }
+                osc('triangle', f, t, e.d, filt('lowpass', 1300, env(t, .006, e.v, e.d, 1)));
+                osc('sine', f * 2, t, e.d, env(t, .003, e.v * .25, Math.min(.5, e.d)));
+                break
+            }
             case 'miss':
-                nz(t, .09, filt('bandpass', 700, env(t, .001, .3, .07), 2));
+                // no lo-fi o som de erro é um "tum" baixo e abafado
+                if (lofi) nz(t, .08, filt('lowpass', 400, env(t, .002, .08, .06)));
+                else nz(t, .09, filt('bandpass', 700, env(t, .001, .3, .07), 2));
                 break;
         }
     }
@@ -432,6 +491,14 @@
         v.cancelScheduledValues(t);
         v.setValueAtTime(.55, t);
         v.linearRampToValueAtTime(1, t + .45)
+    }
+
+    function setMix(song) {
+        lofi = !song.custom && !song.drive;
+        const t = ac.currentTime;
+        tone.frequency.setValueAtTime(lofi ? 2200 : 20000, t);
+        master.gain.setValueAtTime(lofi ? .5 : .8, t);
+        wow.gain.setValueAtTime(lofi ? 10 : 0, t);
     }
 
     function stopSrc() {
@@ -1002,6 +1069,7 @@
         ac.resume();
         stopSrc();
         const song = SONGS[si];
+        setMix(song);
         ch = build(song, dif);
         ch.notes.forEach(n => n.state = 0);
         stats = {
