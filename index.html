@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Music Hero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Music Hero</h1>
+      <p class="hint">quatro pistas, nenhuma piedade.</p>
+    </header>
+    <main class="stage" id="stage">
+      <canvas id="cv" aria-label="Pista do jogo de ritmo"></canvas>
+      <div class="hud">
+        <div>
+          <div class="score" id="sc">0</div>
+          <div class="combo" id="cb"></div>
+        </div>
+        <div class="right">
+          <div class="mult" id="mu">x1</div>
+          <div class="prog">
+            <i id="pg"></i>
+          </div>
+        </div>
+      </div>
+      <button class="pausebtn" id="pb" hidden>Pausar</button>
+      <div class="overlay" id="menu">
+        <div class="card">
+          <h2>Escolha a música</h2>
+          <div class="opts" id="songs"></div>
+          <button class="alt" id="loadbtn">Usar uma música sua (MP3, WAV, M4A…)</button>
+          <input type="file" id="file" accept="audio/*" hidden>
+          <p class="hint" id="lstat" aria-live="polite"></p>
+          <div id="focusbox" hidden>
+            <h3>A fase segue</h3>
+            <div class="row" id="focus"></div>
+          </div>
+          <h3>Dificuldade</h3>
+          <div class="row" id="difs"></div>
+          <h3>Sincronia</h3>
+          <div class="sync">
+            <button id="sm" aria-label="Notas mais cedo">−</button>
+            <output id="sv">0 ms</output>
+            <button id="sp" aria-label="Notas mais tarde">+</button>
+          </div>
+          <p class="hint">Se você acerta no som mas o jogo diz que errou, ajuste aqui. Notas chegando antes do som: aperte +. Depois do som: aperte −.</p>
+          <p class="best" id="best"></p>
+          <button class="go" id="go">Tocar!</button>
+          <p class="hint">Aperte <kbd>D</kbd>
+            <kbd>F</kbd>
+            <kbd>J</kbd>
+            <kbd>K</kbd> quando a nota chegar no círculo, ou toque nas pistas. Nas músicas do jogo, acertar toca a guitarra e errar deixa um buraco; na sua música, errar abafa o som. Notas com brilho branco vêm da guitarra ou da melodia. A cada 10 de combo o multiplicador sobe, até x4.
+          </p>
+        </div>
+      </div>
+      <div class="overlay" id="pause" hidden>
+        <div class="card">
+          <h2>Pausado</h2>
+          <button class="go" id="resume">Continuar</button>
+          <button class="alt" id="restart">Recomeçar</button>
+          <button class="alt" id="tomenu">Voltar ao menu</button>
+        </div>
+      </div>
+      <div class="overlay" id="res" hidden>
+        <div class="card">
+          <h2 id="rtitle">Fim do show</h2>
+          <div class="grade" id="rgrade">A</div>
+          <p class="big" id="rscore">0</p>
+          <p class="rec" id="rrec"></p>
+          <table>
+            <tbody id="rtab"></tbody>
+          </table>
+          <button class="go" id="again">Tocar de novo</button>
+          <button class="alt" id="rmenu">Escolher outra</button>
+        </div>
+      </div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

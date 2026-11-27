@@ -1,0 +1,295 @@
+/* VOICE: show de casa noturna, divertido, alto
+IDEA: palco visto da plateia, a pista de notas é a passarela iluminada
+PICTURE: pista em perspectiva com notas-gema descendo e treliça de luzes que pisca nos acertos
+COLOUR and TYPE: ameixa #2b0d3d, coral, manteiga, menta, azul-céu; Bungee + Rubik
+LAYOUT: título curto em cima, palco ocupando a tela, menus como cartazes sobre o palco */
+:root {
+  color-scheme: dark;
+  --bg: #2b0d3d;
+  --bg2: #160520;
+  --ink: #fff4e6;
+  --mut: #d6bfe6;
+  --a: #ff5a5f;
+  --b: #ffd23f;
+  --c: #3ee6c1;
+  --d: #5aa9ff;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: radial-gradient(
+      ellipse at 50% -10%,
+      #6a2380 0%,
+      var(--bg) 45%,
+      var(--bg2) 100%
+    )
+    fixed;
+  color: var(--ink);
+  font: 16px/1.5 Rubik, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+header {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 14px max(4vw, 16px) 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+h1 {
+  font: 400 clamp(28px, 5vw, 44px) / 1.05 Bungee, Impact, sans-serif;
+  margin: 0;
+  color: var(--b);
+  text-shadow: 0 3px 0 #a3243a;
+}
+.hint {
+  color: var(--mut);
+  font-size: 14px;
+  margin: 0;
+}
+.stage {
+  position: relative;
+  margin: 0 auto;
+  height: min(92vh);
+  min-height: 440px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  gap: 12px;
+}
+.score {
+  font: 400 clamp(22px, 4vw, 30px) / 1 Bungee, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.combo {
+  font-weight: 800;
+  color: var(--c);
+  font-size: 15px;
+  min-height: 22px;
+}
+.right {
+  text-align: right;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.mult {
+  font: 400 22px/1 Bungee, sans-serif;
+  color: var(--b);
+}
+.prog {
+  width: 120px;
+  height: 8px;
+  border-radius: 8px;
+  background: #ffffff22;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--c);
+}
+.pausebtn {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  font-size: 14px;
+  padding: 6px 12px;
+  min-height: 40px;
+  background: #2b0d3dcc;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(22, 5, 32, 0.7);
+  backdrop-filter: blur(3px);
+  overflow: auto;
+}
+.overlay[hidden],
+[hidden] {
+  display: none;
+}
+.card {
+  background: #3a1450;
+  border: 3px solid var(--b);
+  border-radius: 20px;
+  padding: 20px 22px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 10px 0 #12041b;
+}
+.card h2 {
+  font: 400 clamp(22px, 4vw, 28px) / 1.1 Bungee, sans-serif;
+  margin: 0 0 10px;
+  color: var(--b);
+}
+.card h3 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+  color: var(--mut);
+  font-weight: 600;
+}
+.opts {
+  display: grid;
+  gap: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+button {
+  font: 600 16px Rubik, sans-serif;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid #7d4a99;
+  background: #2b0d3d;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 8px 14px;
+  text-align: left;
+}
+button small {
+  display: block;
+  font-weight: 400;
+  color: var(--mut);
+  font-size: 13px;
+}
+.row button {
+  text-align: center;
+}
+button[aria-pressed="true"] {
+  border-color: var(--c);
+  background: #16404a;
+}
+button:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+.go {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  background: var(--a);
+  border-color: var(--a);
+  color: #2b0d3d;
+  font: 400 20px Bungee, sans-serif;
+  text-align: center;
+  box-shadow: 0 5px 0 #a3243a;
+}
+.go:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #a3243a;
+}
+.alt {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+}
+.sync {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+}
+.sync button {
+  text-align: center;
+  padding: 0;
+  font-size: 22px;
+}
+.sync output {
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.best {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+.card .hint {
+  margin-top: 12px;
+}
+kbd {
+  font: 600 13px Rubik, sans-serif;
+  border: 1px solid #9a6bb5;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  padding: 0 6px;
+  color: var(--ink);
+}
+.grade {
+  font: 400 88px/1 Bungee, sans-serif;
+  color: var(--c);
+  text-align: center;
+  margin: 4px 0;
+  text-shadow: 0 5px 0 #0d5e50;
+}
+.big {
+  text-align: center;
+  font: 400 26px Bungee, sans-serif;
+  margin: 0;
+}
+.rec {
+  text-align: center;
+  color: var(--b);
+  font-weight: 800;
+  margin: 4px 0 0;
+  min-height: 24px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 15px;
+}
+td {
+  padding: 5px 0;
+  border-bottom: 1px solid #ffffff1c;
+}
+td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .stage {
+    height: calc(100vh - 92px);
+  }
+  .prog {
+    width: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go:active {
+    transform: none;
+  }
+}
